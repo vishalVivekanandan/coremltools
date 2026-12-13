@@ -549,3 +549,20 @@ int testArrayFeature_DefaultOptionalValueOutOfRange_shouldFail() {
 
     return 0;
 }
+
+int testSizeRangeUpperBoundZero() {
+    Specification::FeatureDescription feature;
+    feature.set_name("x");
+    auto* arrayType = feature.mutable_type()->mutable_multiarraytype();
+    arrayType->set_datatype(Specification::ArrayFeatureType_ArrayDataType_FLOAT32);
+    auto* range = arrayType->mutable_shaperange()->add_sizeranges();
+
+    range->set_lowerbound(5);
+    range->set_upperbound(-1); // unbounded
+    ML_ASSERT_GOOD(validateFeatureDescription(feature, MLMODEL_SPECIFICATION_VERSION, FeatureIOType::INPUT));
+
+    // An upper bound of 0 is a real bound (only negative means unbounded), so [5, 0] is empty.
+    range->set_upperbound(0);
+    ML_ASSERT_BAD(validateFeatureDescription(feature, MLMODEL_SPECIFICATION_VERSION, FeatureIOType::INPUT));
+    return 0;
+}

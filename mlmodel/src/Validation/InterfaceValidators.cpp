@@ -25,7 +25,7 @@ namespace CoreML {
     {}
 
     Result validateSizeRange(const Specification::SizeRange &range) {
-        if (range.upperbound() > 0 && range.lowerbound() > static_cast<unsigned long long>(range.upperbound())) {
+        if (range.upperbound() >= 0 && range.lowerbound() > static_cast<unsigned long long>(range.upperbound())) {
             return Result(ResultType::INVALID_MODEL_INTERFACE,
                           "Size range is invalid (" + std::to_string(range.lowerbound()) + ", " + std::to_string(range.upperbound()) + " ).");
         }
