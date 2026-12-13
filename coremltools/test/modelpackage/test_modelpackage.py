@@ -759,3 +759,19 @@ class TestSpecAndMLModelAPIs:
         # verify that findItemByNameAuthor returns None, when item not found
         model_package_item_info = mlpackage.findItemByNameAuthor(_WEIGHTS_DIR_NAME, "inexistent_author_name")
         assert model_package_item_info is None
+
+
+class TestModelPackageFileFormatVersion:
+    @staticmethod
+    def _make_package(tmp_path, manifest):
+        package_path = tmp_path / "model.mlpackage"
+        (package_path / "Data").mkdir(parents=True)
+        with open(package_path / "Manifest.json", "w") as f:
+            json.dump(manifest, f)
+        return str(package_path)
+
+    @pytest.mark.parametrize("version", ["0.0.1", "0.1.0", "1.0.0"])
+    def test_older_version_is_supported(self, tmp_path, version):
+        path = self._make_package(tmp_path, {"fileFormatVersion": version, "itemInfoEntries": {}})
+        assert ModelPackage.isValid(path)
+        ModelPackage(path)

@@ -285,7 +285,7 @@ void ModelPackageImpl::validate()
 
     if ((majorVersion > kModelPackageFileFormatMajorVersion) ||
         (majorVersion == kModelPackageFileFormatMajorVersion && minorVersion > kModelPackageFileFormatMinorVersion) ||
-        (minorVersion == kModelPackageFileFormatMinorVersion && patchVersion > kModelPackageFileFormatPatchVersion)) {
+        (majorVersion == kModelPackageFileFormatMajorVersion && minorVersion == kModelPackageFileFormatMinorVersion && patchVersion > kModelPackageFileFormatPatchVersion)) {
         throw std::runtime_error("Unsupported version: " + versionString);
     }
     
