@@ -273,7 +273,7 @@ void ModelPackageImpl::validate()
         majorVersion = std::stoi(versionTokens[0]);
         minorVersion = std::stoi(versionTokens[1]);
         patchVersion = std::stoi(versionTokens[2]);
-    } catch (std::invalid_argument& e) {
+    } catch (std::logic_error& e) {  // std::invalid_argument or std::out_of_range
         throw std::runtime_error("Failed to parse file format version: " + versionString + " because: " + e.what());
     }
 
@@ -525,7 +525,7 @@ bool ModelPackageImpl::isValid(const std::filesystem::path& path)
 {
     try {
         ModelPackageImpl(path, false, true);
-    } catch (std::runtime_error& e) {
+    } catch (std::exception& e) {
         return false;
     }
     return true;
