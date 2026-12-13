@@ -6,10 +6,12 @@
 import subprocess
 import sys
 
+import numpy as np
 import pytest
 
 import coremltools as ct
 from coremltools.converters.mil import Builder as mb
+from coremltools.converters.mil.mil import types
 
 
 _NUMPY_OWNER_RELEASE_SCRIPT = """
@@ -81,3 +83,27 @@ def test_numpy_input_owner_is_released_with_gil(tmp_path):
         f"stdout:\n{result.stdout}\n"
         f"stderr:\n{result.stderr}"
     )
+
+
+@pytest.mark.skipif(
+    ct.utils._macos_version() < (26, 0),
+    reason="int8 MultiArray is available only on macOS 26+",
+)
+def test_predict_with_int8_input_and_output():
+    @mb.program(
+        input_specs=[mb.TensorSpec(shape=(2, 3), dtype=types.int8)],
+        opset_version=ct.target.iOS26,
+    )
+    def program(x):
+        return mb.reshape(x=x, shape=[3, 2])
+
+    model = ct.convert(
+        program,
+        minimum_deployment_target=ct.target.iOS26,
+        compute_units=ct.ComputeUnit.CPU_ONLY,
+    )
+    x = np.array([[0, 1, -2], [3, -4, 127]], dtype=np.int8)
+    y = list(model.predict({"x": x}).values())[0]
+
+    assert y.dtype == np.int8
+    np.testing.assert_array_equal(y, x.reshape(3, 2))

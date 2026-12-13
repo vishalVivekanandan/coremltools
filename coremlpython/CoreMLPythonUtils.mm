@@ -427,6 +427,10 @@ NSArray<NSNumber *>* Utils::convertCppArrayToObjC(const std::vector<size_t>& arr
 
 static size_t sizeOfArrayElement(MLMultiArrayDataType type) {
     switch (type) {
+#if BUILT_WITH_MACOS26_SDK
+        case MLMultiArrayDataTypeInt8:
+            return sizeof(int8_t);
+#endif
         case MLMultiArrayDataTypeInt32:
             return sizeof(int32_t);
         case MLMultiArrayDataTypeFloat32:

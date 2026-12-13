@@ -15,6 +15,16 @@
 
 #import <Foundation/Foundation.h>
 #import <CoreML/CoreML.h>
+#import <Availability.h>
+
+// MLMultiArrayDataTypeInt8 is declared only in the macOS 26 SDK. Defined here so
+// that every file using it sees the same value.
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
+#define BUILT_WITH_MACOS26_SDK 1
+#else
+#define BUILT_WITH_MACOS26_SDK 0
+#endif
+
 #import "LayerShapeConstraints.hpp"
 
 namespace py = pybind11;
