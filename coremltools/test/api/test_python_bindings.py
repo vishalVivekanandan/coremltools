@@ -81,3 +81,41 @@ def test_numpy_input_owner_is_released_with_gil(tmp_path):
         f"stdout:\n{result.stdout}\n"
         f"stderr:\n{result.stderr}"
     )
+
+
+@pytest.mark.skipif(
+    ct.utils._macos_version() < (10, 15),
+    reason="ItemSimilarityRecommender is available only on macOS 10.15+",
+)
+def test_predict_with_int64_sequence_output():
+    # ItemSimilarityRecommender returns its recommended items as a sequence of int64.
+    spec = ct.proto.Model_pb2.Model()
+    spec.specificationVersion = ct._SPECIFICATION_VERSION_IOS_13
+
+    items = spec.description.input.add()
+    items.name = "items"
+    items.type.dictionaryType.int64KeyType.SetInParent()
+
+    recommendations = spec.description.output.add()
+    recommendations.name = "recommendations"
+    recommendations.type.sequenceType.int64Type.SetInParent()
+    recommendations.type.sequenceType.sizeRange.upperBound = -1
+
+    recommender = spec.itemSimilarityRecommender
+    similarities = {0: {1: 0.5, 2: 0.2}, 1: {0: 0.5, 2: 0.9}, 2: {0: 0.2, 1: 0.9}}
+    for item_id, neighbors in similarities.items():
+        similar_items = recommender.itemItemSimilarities.add()
+        similar_items.itemId = item_id
+        for neighbor_id, score in neighbors.items():
+            connected_item = similar_items.similarItemList.add()
+            connected_item.itemId = neighbor_id
+            connected_item.similarityScore = score
+    recommender.itemInt64Ids.vector.extend([7, 8, 9])
+    recommender.itemInputFeatureName = "items"
+    recommender.recommendedItemListOutputFeatureName = "recommendations"
+
+    model = ct.models.MLModel(spec)
+    prediction = model.predict({"items": {7: 1.0}})
+
+    # Item 7 is excluded (it is the input); 8 (score 0.5) ranks above 9 (score 0.2).
+    assert prediction["recommendations"] == [8, 9]

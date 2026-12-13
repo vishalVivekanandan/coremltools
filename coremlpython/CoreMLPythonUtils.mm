@@ -607,7 +607,7 @@ py::object Utils::convertSequenceValueToPython(MLSequence *seq) {
             ret.append(py::str(s.UTF8String));
         }
     } else if(seq.type == MLFeatureTypeInt64) {
-        for(NSNumber* n in seq.stringValues) {
+        for(NSNumber* n in seq.int64Values) {
             ret.append(py::int_(n.longLongValue) );
         }
     } else {
