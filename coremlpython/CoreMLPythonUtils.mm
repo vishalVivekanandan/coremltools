@@ -170,6 +170,14 @@ static MLFeatureValue * convertValueToArray(const py::handle& handle) {
     if (buf.shape() == nullptr) {
         throw std::runtime_error("no shape, can't be an array");
     }
+    // MLMultiArray strides are unsigned, so copy arrays with negative strides
+    // (such as x[::-1]) into a C-contiguous buffer first.
+    for (py::ssize_t i = 0; i < buf.ndim(); i++) {
+        if (buf.strides(i) < 0) {
+            buf = py::array::ensure(buf, py::array::c_style);
+            break;
+        }
+    }
     PybindCompatibleArray *array = [[PybindCompatibleArray alloc] initWithArray:buf];
     return [MLFeatureValue featureValueWithMultiArray:array];
 }

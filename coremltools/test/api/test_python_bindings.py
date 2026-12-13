@@ -6,6 +6,7 @@
 import subprocess
 import sys
 
+import numpy as np
 import pytest
 
 import coremltools as ct
@@ -74,6 +75,56 @@ def test_numpy_input_owner_is_released_with_gil(tmp_path):
         check=False,
         text=True,
         timeout=30,
+    )
+
+    assert result.returncode == 0, (
+        f"Prediction subprocess exited with {result.returncode}\n"
+        f"stdout:\n{result.stdout}\n"
+        f"stderr:\n{result.stderr}"
+    )
+
+
+_NEGATIVE_STRIDE_SCRIPT = """
+import sys
+
+import coremltools as ct
+import numpy as np
+
+model = ct.models.MLModel(sys.argv[1], compute_units=ct.ComputeUnit.CPU_ONLY)
+x = np.array([[1.0, 2.0, 3.0, 4.0]], dtype=np.float32)
+for view in (x[:, ::-1], x[::-1, ::-1]):
+    y = list(model.predict({"x": view}).values())[0]
+    np.testing.assert_array_equal(y, view + 1.0)
+"""
+
+
+@pytest.mark.skipif(
+    ct.utils._macos_version() < (12, 0),
+    reason="ML Program prediction is available only on macOS 12+",
+)
+def test_predict_with_negative_stride_input(tmp_path):
+    @mb.program(
+        input_specs=[mb.TensorSpec(shape=(1, 4))],
+        opset_version=ct.target.iOS16,
+    )
+    def program(x):
+        return mb.add(x=x, y=1.0)
+
+    model = ct.convert(
+        program,
+        convert_to="mlprogram",
+        compute_precision=ct.precision.FLOAT32,
+    )
+    model_path = tmp_path / "add_one.mlpackage"
+    model.save(str(model_path))
+
+    # A negative stride used to crash the process, so run it in a subprocess.
+    result = subprocess.run(
+        [sys.executable, "-c", _NEGATIVE_STRIDE_SCRIPT, str(model_path)],
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=60,
     )
 
     assert result.returncode == 0, (
