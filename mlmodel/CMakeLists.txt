@@ -41,6 +41,7 @@ add_library(mlmodel_test
     tests/MILBlob/AutoDeleteTempFile.cpp
     tests/MILBlob/BlobUtils.cpp
     tests/MILBlob/FileWriterTests.cpp
+    tests/MILBlob/Fp8Tests.cpp
     tests/MILBlob/MMapFileReaderTests.cpp
     tests/MILBlob/SpanCastTests.cpp
     tests/MILBlob/SpanTests.cpp

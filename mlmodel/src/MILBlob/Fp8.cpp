@@ -161,6 +161,10 @@ void Fp8E4M3FN::SetFloat(float f)
             throw std::range_error("Fp8E4M3FN SetFloat exponent underflow.");
         }
         HandleFp32ToFp8ExponentMantissa<Fp8E4M3FN, Fp8E4M3FN::Cast>(data, fp32);
+        // S.1111.111 is the only NaN encoding, so values in [480, 512) overflow too.
+        if (IsNaN()) {
+            throw std::range_error("Fp8E4M3FN SetFloat exponent overflow.");
+        }
     }
 }
 
