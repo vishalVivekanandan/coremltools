@@ -267,9 +267,12 @@ namespace CoreML {
                           "If shape information is provided for confidence output, 2 dimensions must be specified using either shape (deprecated) or allowedShapes.");
         }
 
-        bool coordsUnspecified = (confOldShapeDim == 0 && confNewShapeDim == 0);
-        bool coordsUseOld = (confOldShapeDim == 2 && confNewShapeDim == 0);
-        bool coordsUseNew = (confOldShapeDim == 0 && confNewShapeDim == 2);
+        size_t coordsOldShapeDim = coordinates_out.type().multiarraytype().shape_size();
+        size_t coordsNewShapeDim = rankOfFlexibleShape(coordinates_out.type().multiarraytype());
+
+        bool coordsUnspecified = (coordsOldShapeDim == 0 && coordsNewShapeDim == 0);
+        bool coordsUseOld = (coordsOldShapeDim == 2 && coordsNewShapeDim == 0);
+        bool coordsUseNew = (coordsOldShapeDim == 0 && coordsNewShapeDim == 2);
         
         if (!(coordsUnspecified || coordsUseOld || coordsUseNew)) {
             return Result(ResultType::INVALID_MODEL_PARAMETERS,
@@ -302,7 +305,7 @@ namespace CoreML {
 
             // Check they have the same range across dimension 0
             const auto &confRange = confidence_out.type().multiarraytype().shaperange().sizeranges();
-            const auto &coordRange = confidence_out.type().multiarraytype().shaperange().sizeranges();
+            const auto &coordRange = coordinates_out.type().multiarraytype().shaperange().sizeranges();
 
             if (confRange[0].lowerbound() != coordRange[0].lowerbound() ||
                 confRange[0].upperbound() != coordRange[0].upperbound()) {

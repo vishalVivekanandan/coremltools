@@ -28,6 +28,7 @@ add_library(mlmodel_test
     tests/NNShaperTest.cpp
     tests/NNShapeTests.cpp
     tests/NNValidatorTests.cpp
+    tests/NonMaximumSuppressionValidatorTests.cpp
     tests/ParameterTests.cpp
     tests/OneHotEncoderTests.cpp
     tests/SaveLoadTests.cpp
